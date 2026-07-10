@@ -310,6 +310,15 @@
 
   .btn-back:hover { filter: brightness(1.1); }
 
+  .btn-download {
+    background: transparent;
+    border: 1.5px solid var(--brass);
+    color: var(--brass);
+    padding: 14px 16px;
+  }
+
+  .btn-download:hover { filter: brightness(1.1); }
+
   #cameraCanvas { display: none; }
 
   @media (min-width: 768px) {
@@ -372,6 +381,7 @@
       <div class="qty-display" id="qtyDisplay">1 copy</div>
       <div class="print-buttons">
         <button class="btn btn-print" id="printBtn">Print</button>
+        <button class="btn btn-download" id="downloadBtn">Download</button>
         <button class="btn btn-back" id="backBtn2">Back</button>
       </div>
     </div>
@@ -403,6 +413,7 @@
   const backBtn2 = document.getElementById('backBtn2');
   const previewCanvas = document.getElementById('previewStrip');
   const printBtn = document.getElementById('printBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
   const qtyDisplay = document.getElementById('qtyDisplay');
   const shotInfo = document.getElementById('shotInfo');
 
@@ -616,6 +627,17 @@
     setTimeout(() => {
       printWindow.print();
     }, 250);
+  });
+
+  // ---- DOWNLOAD ----
+  downloadBtn.addEventListener('click', () => {
+    const stripImage = previewCanvas.toDataURL('image/jpeg', 0.95);
+    const link = document.createElement('a');
+    link.href = stripImage;
+    link.download = 'photobooth-strip.jpg';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   });
 })();
 </script>
