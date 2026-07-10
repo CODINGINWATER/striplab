@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Photobooth — G ♥ V</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Archivo:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #14201f;
+    --panel: #1d2d2b;
+    --brass: #c9a15a;
+    --paper: #f7f3ea;
+    --text: #e9e5da;
+    --muted: #9fb0ab;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; font-family: 'Archivo', sans-serif; }
+  body {
+    background: var(--ink);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    touch-action: manipulation;
+  }
+
+  .page { display: none; width: 100%; height: 100%; padding: 20px; }
+  .page.active { display: flex; }
+
+  /* ---- PAGE 1: WELCOME ---- */
+  #page1 {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    text-align: center;
+  }
+
+  .welcome-header {
+    margin-bottom: 12px;
+  }
+
+  .welcome-header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .welcome-header h1 em {
+    color: var(--brass);
+    font-style: italic;
+  }
+
+  .welcome-header p {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .welcome-icon {
+    font-size: 80px;
+    margin: 24px 0;
+  }
+
+  .welcome-text {
+    max-width: 400px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 14px 32px;
+    font-family: 'Archivo', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 0.15s;
+  }
+
+  .btn-primary {
+    background: var(--brass);
+    color: #1b1508;
+    width: 100%;
+    max-width: 300px;
+    font-size: 18px;
+    padding: 18px;
+  }
+
+  .btn-primary:hover { filter: brightness(1.08); }
+
+  /* ---- PAGE 2: CAMERA ---- */
+  #page2 {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0;
+  }
+
+  .camera-header {
+    width: 100%;
+    text-align: center;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #37504c;
+    margin-bottom: 16px;
+  }
+
+  .camera-header h2 {
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .camera-header p {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+    aspect-ratio: 1 / 1.33;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 3px var(--brass);
+    margin: 16px 0;
+  }
+
+  #camera {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .countdown-display {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 140px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.95);
+    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .flash {
+    position: absolute;
+    inset: 0;
+    background: white;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .camera-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    width: 100%;
+    max-width: 500px;
+  }
+
+  .status {
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    color: var(--brass);
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .btn-secondary {
+    background: transparent;
+    border: 1.5px solid var(--brass);
+    color: var(--brass);
+    width: 48%;
+  }
+
+  .btn-secondary:hover { filter: brightness(1.1); }
+
+  /* ---- PAGE 3: PREVIEW & PRINT ---- */
+  #page3 {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0;
+    overflow-y: auto;
+  }
+
+  .preview-header {
+    width: 100%;
+    text-align: center;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #37504c;
+    margin-bottom: 16px;
+  }
+
+  .preview-header h2 {
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .preview-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    max-width: 500px;
+  }
+
+  #previewStrip {
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+    background: var(--paper);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  }
+
+  .print-section {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid #37504c;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .print-section p {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .quantity-selector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .qty-btn {
+    background: transparent;
+    border: 1px solid var(--brass);
+    color: var(--brass);
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+
+  .qty-btn:hover { filter: brightness(1.1); }
+  .qty-btn.active { background: var(--brass); color: #1b1508; }
+
+  .qty-display {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--brass);
+    min-width: 60px;
+  }
+
+  .print-buttons {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .print-buttons button {
+    flex: 1;
+  }
+
+  .btn-print {
+    background: var(--brass);
+    color: #1b1508;
+    padding: 14px 16px;
+  }
+
+  .btn-print:hover { filter: brightness(1.08); }
+
+  .btn-back {
+    background: transparent;
+    border: 1.5px solid var(--brass);
+    color: var(--brass);
+    padding: 14px 16px;
+  }
+
+  .btn-back:hover { filter: brightness(1.1); }
+
+  #cameraCanvas { display: none; }
+
+  @media (min-width: 768px) {
+    #page1, #page2, #page3 { padding: 40px; }
+    .stage { max-width: 600px; }
+    .welcome-header h1 { font-size: 64px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: WELCOME -->
+<div class="page active" id="page1">
+  <div class="welcome-header">
+    <h1>Photo<em>booth</em></h1>
+    <p>G ♥ V · 15 MAY 2027</p>
+  </div>
+  <div class="welcome-icon">📸</div>
+  <div class="welcome-text">
+    Capture three silly moments, print an instant memory. No downloads, no uploads — just you, the moment, and the strip.
+  </div>
+  <button class="btn btn-primary" id="startBtn">Start capturing</button>
+</div>
+
+<!-- PAGE 2: CAMERA -->
+<div class="page" id="page2">
+  <div class="camera-header">
+    <h2>Time to pose</h2>
+    <p id="shotInfo"></p>
+  </div>
+  <div class="stage">
+    <video id="camera" playsinline muted></video>
+    <div class="countdown-display" id="countdownDisplay"></div>
+    <div class="flash" id="flash"></div>
+  </div>
+  <div class="camera-controls">
+    <button class="btn btn-primary" id="captureBtn">Start countdown</button>
+    <div class="status" id="status">Get ready to pose</div>
+    <button class="btn btn-secondary" id="backBtn1">Back</button>
+  </div>
+</div>
+
+<!-- PAGE 3: PREVIEW & PRINT -->
+<div class="page" id="page3">
+  <div class="preview-header">
+    <h2>Your strip</h2>
+    <p style="font-family: 'Space Mono', monospace; font-size: 12px; color: var(--muted);">How many copies?</p>
+  </div>
+  <div class="preview-container">
+    <canvas id="previewStrip"></canvas>
+    <div class="print-section">
+      <p>How many copies would you like?</p>
+      <div class="quantity-selector">
+        <button class="qty-btn" data-qty="1">1</button>
+        <button class="qty-btn" data-qty="2">2</button>
+        <button class="qty-btn" data-qty="3">3</button>
+        <button class="qty-btn" data-qty="4">4</button>
+        <button class="qty-btn" data-qty="5">5</button>
+      </div>
+      <div class="qty-display" id="qtyDisplay">1 copy</div>
+      <div class="print-buttons">
+        <button class="btn btn-print" id="printBtn">Print</button>
+        <button class="btn btn-back" id="backBtn2">Back</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<canvas id="cameraCanvas"></canvas>
+
+<script>
+(() => {
+  // State
+  let currentPage = 1;
+  let numShots = 3;
+  let stream = null;
+  let captures = [];
+  let isCounting = false;
+  let currentInterval = null;
+  let printQuantity = 1;
+
+  const video = document.getElementById('camera');
+  const canvas = document.getElementById('cameraCanvas');
+  const ctx = canvas.getContext('2d');
+  const countdownDisplay = document.getElementById('countdownDisplay');
+  const flash = document.getElementById('flash');
+  const captureBtn = document.getElementById('captureBtn');
+  const statusEl = document.getElementById('status');
+  const startBtn = document.getElementById('startBtn');
+  const backBtn1 = document.getElementById('backBtn1');
+  const backBtn2 = document.getElementById('backBtn2');
+  const previewCanvas = document.getElementById('previewStrip');
+  const printBtn = document.getElementById('printBtn');
+  const qtyDisplay = document.getElementById('qtyDisplay');
+  const shotInfo = document.getElementById('shotInfo');
+
+  // ---- PAGE NAVIGATION ----
+  function showPage(pageNum) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page' + pageNum).classList.add('active');
+    currentPage = pageNum;
+
+    if (pageNum === 2) {
+      initCamera();
+    }
+  }
+
+  startBtn.addEventListener('click', () => {
+    // Show camera selection modal or go straight to camera
+    numShots = 3; // Default to 3
+    shotInfo.textContent = `3 photos coming up`;
+    showPage(2);
+  });
+
+  backBtn1.addEventListener('click', () => {
+    if (currentInterval) clearInterval(currentInterval);
+    isCounting = false;
+    captures = [];
+    showPage(1);
+  });
+
+  backBtn2.addEventListener('click', () => {
+    captures = [];
+    showPage(2);
+    isCounting = false;
+  });
+
+  // ---- CAMERA INIT ----
+  async function initCamera() {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 1280 } }
+      });
+      video.srcObject = stream;
+      video.play();
+      canvas.width = 1280;
+      canvas.height = 1280;
+      statusEl.textContent = 'Ready to pose';
+      captureBtn.disabled = false;
+    } catch (err) {
+      statusEl.textContent = 'Camera access denied';
+      captureBtn.disabled = true;
+    }
+  }
+
+  // ---- COUNTDOWN & CAPTURE ----
+  captureBtn.addEventListener('click', () => {
+    if (isCounting) return;
+    isCounting = true;
+    captures = [];
+    captureBtn.disabled = true;
+    statusEl.textContent = 'Get ready...';
+    startCountdownSequence(1);
+  });
+
+  function startCountdownSequence(photoNumber) {
+    if (photoNumber > numShots) {
+      finishCapture();
+      return;
+    }
+
+    let count = 3;
+    statusEl.textContent = `Photo ${photoNumber} of ${numShots}`;
+
+    currentInterval = setInterval(() => {
+      if (count > 0) {
+        countdownDisplay.textContent = count;
+        countdownDisplay.style.opacity = 1;
+        count--;
+      } else {
+        if (currentInterval) {
+          clearInterval(currentInterval);
+          currentInterval = null;
+        }
+        countdownDisplay.style.opacity = 0;
+        capture();
+        setTimeout(() => {
+          startCountdownSequence(photoNumber + 1);
+        }, 800);
+      }
+    }, 800);
+  }
+
+  function capture() {
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    captures.push(canvas.toDataURL('image/jpeg', 0.95));
+
+    flash.style.opacity = 1;
+    setTimeout(() => { flash.style.opacity = 0; }, 100);
+
+    statusEl.textContent = `Captured! ${captures.length} of ${numShots}`;
+  }
+
+  function finishCapture() {
+    isCounting = false;
+    captureBtn.disabled = false;
+    statusEl.textContent = 'Perfect! Check your strip.';
+    renderStrip();
+    showPage(3);
+  }
+
+  // ---- STRIP COMPOSITION (COLLAGE) ----
+  function renderStrip() {
+    const W = 1200, H = 1800;
+    previewCanvas.width = W;
+    previewCanvas.height = H;
+    const c = previewCanvas.getContext('2d');
+
+    c.fillStyle = '#f7f3ea';
+    c.fillRect(0, 0, W, H);
+
+    // Collage slots
+    const slots = [
+      { x: 60, y: 60, w: 1080, h: 810 },
+      { x: 60, y: 930, w: 510, h: 510 },
+      { x: 630, y: 930, w: 510, h: 510 },
+    ];
+
+    let loaded = 0;
+    captures.forEach((dataUrl, i) => {
+      const img = new Image();
+      img.onload = () => {
+        if (i < slots.length) {
+          const slot = slots[i];
+          drawImageCover(c, img, slot.x, slot.y, slot.w, slot.h);
+        }
+        loaded++;
+        if (loaded === captures.length) drawFooter(c, W, H);
+      };
+      img.src = dataUrl;
+    });
+
+    function drawFooter(c, W, H) {
+      c.fillStyle = '#f7f3ea';
+      c.strokeStyle = '#c9b990';
+      c.lineWidth = 3;
+      c.strokeRect(12, 12, W - 24, H - 24);
+      c.strokeRect(22, 22, W - 44, H - 44);
+
+      const fx = W / 2, fy = 1630;
+      c.strokeStyle = '#c9b990';
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.moveTo(fx - 110, fy - 110);
+      c.lineTo(fx + 110, fy - 110);
+      c.stroke();
+
+      c.fillStyle = '#3c3324';
+      c.textAlign = 'center';
+      c.font = 'italic 500 88px "Cormorant Garamond", serif';
+      c.fillText('G ♥ V', fx, fy);
+
+      c.font = '400 42px "Space Mono", monospace';
+      c.fillStyle = '#8a7c5f';
+      c.fillText('15 · 05 · 2027', fx, fy + 84);
+    }
+  }
+
+  function drawImageCover(c, img, x, y, w, h) {
+    const ir = img.width / img.height;
+    const r = w / h;
+    let sw, sh, sx, sy;
+    if (ir > r) {
+      sh = img.height;
+      sw = sh * r;
+      sx = (img.width - sw) / 2;
+      sy = 0;
+    } else {
+      sw = img.width;
+      sh = sw / r;
+      sx = 0;
+      sy = (img.height - sh) / 2;
+    }
+    c.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+  }
+
+  // ---- QUANTITY SELECTOR ----
+  document.querySelectorAll('.qty-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.qty-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      printQuantity = +btn.dataset.qty;
+      qtyDisplay.textContent = printQuantity + ' copy' + (printQuantity > 1 ? 'ies' : '');
+    });
+  });
+
+  // Set default qty
+  document.querySelector('.qty-btn[data-qty="1"]').classList.add('active');
+
+  // ---- PRINT ----
+  printBtn.addEventListener('click', () => {
+    // Convert canvas to image and create a simple print page
+    const stripImage = previewCanvas.toDataURL('image/jpeg', 0.95);
+    const printHTML = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Print</title><style>body{margin:0;padding:0;display:flex;align-items:center;justify-content:center;min-height:100vh}img{max-width:100%;height:auto}</style></head><body><img src="' + stripImage + '" alt="strip"></body></html>';
+
+    const printWindow = window.open('');
+    printWindow.document.write(printHTML);
+    printWindow.document.close();
+
+    setTimeout(() => {
+      printWindow.print();
+    }, 250);
+  });
+})();
+</script>
+</body>
+</html>
